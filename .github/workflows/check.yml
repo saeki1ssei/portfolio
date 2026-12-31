@@ -1,0 +1,27 @@
+name: 確認
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: JavaScript の書き間違いと参照切れ
+        run: node .github/check-site.mjs
+      - name: テスト
+        if: hashFiles('tests/*.test.cjs') != ''
+        run: node --test tests/*.test.cjs
